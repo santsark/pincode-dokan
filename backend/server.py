@@ -21,6 +21,9 @@ from core import (
     hash_password, now_iso, require_roles, validate_mobile, validate_pincode_format, verify_password,
 )
 
+from seller_routes import router as seller_router, visible_sellers, get_profile
+from storage import init_storage
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -182,7 +185,8 @@ async def validate_pincode(body: PincodeIn):
 async def buyer_home(user: User = Depends(require_roles("buyer"))):
     settings = await get_settings()
     fee = settings["delivery_fees"].get(user.selected_pincode, settings["default_delivery_fee"]) if user.selected_pincode else None
-    return {"status": user.status, "selected_pincode": user.selected_pincode, "delivery_fee": fee, "sellers": []}
+    sellers = await visible_sellers(user.selected_pincode) if user.selected_pincode else []
+    return {"status": user.status, "selected_pincode": user.selected_pincode, "delivery_fee": fee, "sellers": sellers}
 
 
 @api.put("/buyer/pincode")
@@ -196,7 +200,8 @@ async def buyer_set_pincode(body: PincodeIn, user: User = Depends(require_roles(
 # ---------- Seller ----------
 @api.get("/seller/dashboard")
 async def seller_dashboard(user: User = Depends(require_roles("seller"))):
-    return {"status": user.status, "pincodes": user.pincodes, "products": [], "orders": []}
+    profile = await get_profile(user.id)
+    return {"status": user.status, "pincodes": user.pincodes, "profile": profile.public() if profile else None, "orders": []}
 
 
 # ---------- Delivery partner ----------
@@ -243,6 +248,7 @@ async def admin_settings(_: User = Depends(require_roles("admin"))):
 
 
 app.include_router(api)
+app.include_router(seller_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -261,6 +267,13 @@ async def startup():
     await db.settings.create_index("key", unique=True)
     await db.delivery_fees.create_index("pincode", unique=True)
     await db.login_attempts.create_index("identifier")
+    await db.seller_profiles.create_index("user_id", unique=True)
+    await db.seller_profiles.create_index("serviceable_pincodes")
+    await db.products.create_index([("seller_id", 1), ("is_deleted", 1)])
+    try:
+        init_storage()
+    except Exception as e:
+        logger.error(f"Storage init failed: {e}")
 
     for code, area in SEED_PINCODES:
         await db.pincodes.update_one(

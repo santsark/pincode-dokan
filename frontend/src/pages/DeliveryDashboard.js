@@ -2,6 +2,7 @@ import { Bike, Wallet } from "lucide-react";
 import { RoleDashboard } from "@/components/RoleDashboard";
 import { EmptyState } from "@/components/EmptyState";
 import { formatINR } from "@/lib/api";
+import { useApi } from "@/hooks/useApi";
 import { t } from "@/translations/strings";
 
 const Earnings = () => (
@@ -16,8 +17,9 @@ const Earnings = () => (
 
 export default function DeliveryDashboard() {
   const d = t.delivery;
+  const { data } = useApi("/delivery/dashboard");
   return (
-    <RoleDashboard endpoint="/delivery/dashboard" prefix="delivery" title={d.title} pincodeLabel={d.zones} noneText={d.none}
+    <RoleDashboard data={data} prefix="delivery" title={d.title} pincodeLabel={d.zones} noneText={d.none}
       tabs={[
         { value: "jobs", label: d.jobs, content: <EmptyState testId="delivery-empty-jobs-state" icon={Bike} title={d.jobsEmpty} body={d.jobsBody} /> },
         { value: "earnings", label: d.earnings, content: <Earnings /> },

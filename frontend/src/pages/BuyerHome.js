@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { MapPin, Store } from "lucide-react";
 import { toast } from "sonner";
-import { api, apiError, formatINR, PINCODE_RE } from "@/lib/api";
+import { api, apiError, fileUrl, formatINR, PINCODE_RE } from "@/lib/api";
 import { usePincodes } from "@/hooks/usePincodes";
 import { AppHeader } from "@/components/AppHeader";
 import { StatusBanner } from "@/components/StatusBanner";
@@ -62,8 +62,24 @@ export default function BuyerHome() {
         </section>
         <section className="space-y-3">
           <h2 className="font-heading text-lg font-semibold">{t.buyer.sellersTitle}</h2>
-          <EmptyState testId="empty-sellers-near-you-section" icon={Store} title={t.buyer.sellersEmpty}
-            body={home?.selected_pincode ? t.buyer.sellersEmptyBody : t.buyer.pickFirst} />
+          {home?.sellers?.length ? (
+            <ul data-testid="sellers-near-you-list" className="grid gap-3 sm:grid-cols-2">
+              {home.sellers.map((s) => (
+                <li key={s.seller_id} data-testid={`seller-card-${s.seller_id}`} className="pd-card flex items-center gap-3">
+                  <div className="h-14 w-14 shrink-0 rounded-xl overflow-hidden bg-[var(--pd-subtle)] grid place-items-center text-[var(--pd-brand)]">
+                    {s.shop_photo ? <img src={fileUrl(s.shop_photo)} alt="" className="h-full w-full object-cover" /> : <Store size={22} />}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-heading font-semibold truncate">{s.shop_name}</p>
+                    <p className="text-xs text-[var(--pd-muted)] truncate">{s.category} · {t.buyer.hours} {s.opening_time}–{s.closing_time} · {s.product_count} {t.buyer.products}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState testId="empty-sellers-near-you-section" icon={Store} title={t.buyer.sellersEmpty}
+              body={home?.selected_pincode ? t.buyer.sellersEmptyBody : t.buyer.pickFirst} />
+          )}
         </section>
       </main>
     </div>

@@ -20,7 +20,11 @@ export function apiError(err) {
 }
 
 export const formatINR = (val) =>
-  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(val || 0);
+  new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(val || 0);
+
+export const fileUrl = (id) => `${process.env.REACT_APP_BACKEND_URL}/api/files/${id}`;
+
+export const GSTIN_RE = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 export const MOBILE_RE = /^[6-9]\d{9}$/;
 export const PINCODE_RE = /^\d{6}$/;

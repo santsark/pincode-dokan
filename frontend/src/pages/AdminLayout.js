@@ -3,6 +3,7 @@ import { NavLink, Navigate, useParams } from "react-router-dom";
 import { UserCheck, ShoppingBag, AlertTriangle, Users, Settings, BarChart3, Hammer } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
 import { EmptyState } from "@/components/EmptyState";
+import { AdminApprovals } from "@/components/admin/AdminApprovals";
 import { t } from "@/translations/strings";
 
 const SECTIONS = [
@@ -41,7 +42,8 @@ export default function AdminLayout() {
         )}
         <main className="flex-1 min-w-0 px-4 py-6 space-y-5">
           <h1 data-testid="admin-page-title" className="font-heading text-2xl sm:text-3xl font-bold">{t.admin.nav[section]}</h1>
-          <EmptyState testId="admin-empty-page-placeholder" icon={Hammer} title={t.admin.placeholderTitle} body={t.admin.placeholderBody} />
+          {section === "approvals" ? <AdminApprovals />
+            : <EmptyState testId="admin-empty-page-placeholder" icon={Hammer} title={t.admin.placeholderTitle} body={t.admin.placeholderBody} />}
         </main>
       </div>
     </div>

@@ -1,16 +1,12 @@
-import { useEffect, useState } from "react";
 import { AppHeader } from "@/components/AppHeader";
 import { StatusBanner } from "@/components/StatusBanner";
 import { PincodeChips } from "@/components/PincodeChips";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 
 // Shared shell for seller / delivery partner: status banner, pincodes, two tabs.
-export const RoleDashboard = ({ endpoint, prefix, title, pincodeLabel, noneText, tabs }) => {
+export const RoleDashboard = ({ data, prefix, title, pincodeLabel, noneText, tabs, extra }) => {
   const { user } = useAuth();
-  const [data, setData] = useState(null);
-  useEffect(() => { api.get(endpoint).then((r) => setData(r.data)).catch(() => {}); }, [endpoint]);
   const status = data?.status || user.status;
 
   return (
@@ -22,6 +18,7 @@ export const RoleDashboard = ({ endpoint, prefix, title, pincodeLabel, noneText,
           <h1 className="font-heading text-2xl sm:text-3xl font-bold">{title}</h1>
         </div>
         <StatusBanner status={status} testId={`${prefix}-account-status-banner`} />
+        {extra}
         <section className="space-y-2">
           <p className="text-sm font-medium text-[var(--pd-text2)]">{pincodeLabel}</p>
           <PincodeChips testId={`${prefix}-pincodes-list`} pincodes={data?.pincodes || user.pincodes || []} emptyText={noneText} />
