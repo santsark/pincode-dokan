@@ -68,7 +68,7 @@ export const AdminApprovals = () => {
         {data?.map((item) => <SellerCard key={item.user.id} item={item} onApprove={approve} onReject={openReject} />)}
       </ul>
       <Dialog open={!!rejecting} onOpenChange={(o) => !o && setRejecting(null)}>
-        <DialogContent data-testid="reject-dialog" className="rounded-2xl w-[calc(100vw-2rem)] max-w-md">
+        <DialogContent aria-describedby={undefined} data-testid="reject-dialog" className="rounded-2xl w-[calc(100vw-2rem)] max-w-md">
           <DialogHeader><DialogTitle className="font-heading">{A.rejectTitle}</DialogTitle></DialogHeader>
           <label className="block space-y-1.5">
             <span className="text-sm font-medium text-[var(--pd-text2)]">{A.reasonLabel}</span>

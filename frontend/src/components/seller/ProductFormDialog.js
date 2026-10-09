@@ -25,7 +25,7 @@ const toForm = (p) => (p ? { ...p, price: String(p.price), mrp: p.mrp == null ? 
 
 export const ProductFormDialog = ({ product, open, onClose, onSaved }) => (
   <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-    <DialogContent data-testid="product-form-dialog" className="max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl w-[calc(100vw-2rem)]">
+    <DialogContent aria-describedby={undefined} data-testid="product-form-dialog" className="max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl w-[calc(100vw-2rem)]">
       <DialogHeader><DialogTitle className="font-heading">{product ? T.editTitle : T.newTitle}</DialogTitle></DialogHeader>
       {open && <ProductForm key={product?.id || "new"} product={product} onClose={onClose} onSaved={onSaved} />}
     </DialogContent>

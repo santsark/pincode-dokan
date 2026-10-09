@@ -23,9 +23,18 @@ We are building "Parar Dokan" a hyperlocal marketplace web app for India. Local 
 ## Implemented (2026-10-09)
 - All of the above; iteration_1 test: backend 32/32, frontend flows 100%
 
+## Phase 2 request (2026-10-09)
+Seller onboarding (shop profile with category, optional GSTIN, shop photo, opening hours, serviceable pincodes → pending_approval "Under review"), product catalog (name, description, category, price > 0, MRP ≥ price, unit, stock ≥ 0, up to 3 photos, is_active; search, edit, soft delete, quick stock, toggle, Out of stock badge; visible to buyers only when seller approved AND product active), temporary admin Approvals page (approve / reject with reason; rejected seller edits & resubmits).
+
+## Implemented Phase 2 (2026-10-09)
+- New collections: seller_profiles (user_id unique, shop_name, owner_name, shop_address, shop_pincode, category, gstin, shop_photo, opening_time, closing_time, serviceable_pincodes[], rejection_reason, submitted_at, reviewed_at); products (seller_id, name, description, category, price, mrp, unit, stock, photos[], is_active, is_deleted, created_at, updated_at); files (storage_path, owner_id, content_type, original_filename, size, is_deleted, created_at)
+- Emergent object storage for images (backend/storage.py), served via public GET /api/files/{id}
+- Routes in backend/seller_routes.py; buyer "Sellers near you" lists approved sellers serving the buyer's pincode
+- iteration_2: backend 41/41 + 32/32 regression, frontend flows 100%
+
 ## Backlog
-- P0: Admin Approvals/Users UI (approve/reject/suspend — backend endpoints exist), admin Settings editing
-- P1: Products, seller listing by pincode, cart/orders, delivery jobs
+- P0: Admin Users UI (suspend), admin Settings editing, delivery partner approvals
+- P1: Buyer product browsing per seller (API exists), cart/orders, delivery jobs
 - P2: Hindi/Bengali translations, analytics, disputes
 
 ## Next tasks
