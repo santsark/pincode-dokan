@@ -1,0 +1,72 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap");
+
+:root {
+  --pd-canvas: #FAF7F2;
+  --pd-subtle: #F5EFE6;
+  --pd-text: #1C1917;
+  --pd-text2: #57534E;
+  --pd-muted: #78716C;
+  --pd-brand: #C2410C;
+  --pd-brand-hover: #9A3412;
+  --pd-border: #E7DFD5;
+}
+
+body {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  background: var(--pd-canvas);
+  color: var(--pd-text);
+  overflow-x: hidden;
+}
+
+.font-heading { font-family: "Outfit", system-ui, sans-serif; }
+.font-mono { font-family: "IBM Plex Mono", monospace; }
+
+.pd-card {
+  background: #fff;
+  border: 1px solid var(--pd-border);
+  border-radius: 1rem;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
+}
+@media (min-width: 640px) { .pd-card { padding: 1.5rem; } }
+
+.pd-input {
+  width: 100%;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--pd-border);
+  border-radius: 0.75rem;
+  background: #fff;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.pd-input:focus { border-color: var(--pd-brand); box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.15); }
+
+.pd-btn {
+  height: 3rem;
+  background: var(--pd-brand);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: background-color 0.15s, transform 0.1s;
+}
+.pd-btn:hover { background: var(--pd-brand-hover); }
+.pd-btn:active { transform: scale(0.98); }
+.pd-btn:disabled { opacity: 0.6; }
+
+.pd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@keyframes pd-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.pd-rise { animation: pd-rise 0.35s ease-out both; }
+@keyframes pd-slide { from { transform: translateX(-100%); } to { transform: none; } }
+.pd-slide { animation: pd-slide 0.2s ease-out both; }

@@ -1,0 +1,191 @@
+{
+  "project_name": "Parar Dokan (পাড়ার দোকান)",
+  "concept": "Warm Hyperlocal Neighbourhood Marketplace Foundation for Kolkata",
+  "archetype": "ARCHETYPE 1: ORGANIC & EARTHY with Bengali Cultural Warmth (Warm terracotta, mustard ochre, rich deep slate, off-white bone paper)",
+  "device_strategy": {
+    "primary_target": "Mobile-first 375px viewport (iPhone SE / standard Android screen)",
+    "viewport_rule": "Strictly prevent horizontal overflow (max-w-[480px] centered mobile shell or full responsive container with mobile dock)",
+    "tap_targets": "Minimum 44px to 48px height for all interactive buttons and inputs",
+    "typography_scale": "Strict ceiling: H1 max text-3xl on mobile, H2 text-xl, H3 text-lg, body text-sm/text-base"
+  },
+  "fonts": {
+    "heading": "Outfit, system-ui, -apple-system, sans-serif",
+    "subheading": "Work Sans, system-ui, sans-serif",
+    "body": "IBM Plex Sans, system-ui, -apple-system, sans-serif",
+    "mono": "IBM Plex Mono, monospace",
+    "font_cdn_import": "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@500;600;700&display=swap"
+  },
+  "colors": {
+    "palette_name": "Kolkata Terracotta & Vintage Verandah",
+    "theme_mode": "Warm Light Theme Default with high contrast readability",
+    "tokens": {
+      "bg_canvas": "#FAF7F2",
+      "bg_card": "#FFFFFF",
+      "bg_card_subtle": "#F5EFE6",
+      "text_primary": "#1C1917",
+      "text_secondary": "#57534E",
+      "text_muted": "#78716C",
+      "brand_primary": "#C2410C",
+      "brand_primary_hover": "#9A3412",
+      "brand_secondary": "#D97706",
+      "accent_ochre": "#FBBF24",
+      "accent_emerald": "#047857",
+      "accent_teal_subtle": "#0F766E",
+      "status_pending_bg": "#FEF3C7",
+      "status_pending_text": "#92400E",
+      "status_pending_border": "#FDE68A",
+      "status_approved_bg": "#ECFDF5",
+      "status_approved_text": "#065F46",
+      "status_approved_border": "#A7F3D0",
+      "status_rejected_bg": "#FEF2F2",
+      "status_rejected_text": "#991B1B",
+      "status_rejected_border": "#FECACA",
+      "status_suspended_bg": "#F5F3FF",
+      "status_suspended_text": "#5B21B6",
+      "status_suspended_border": "#DDD6FE",
+      "border_default": "#E7DFD5",
+      "border_focus": "#C2410C",
+      "currency_symbol_color": "#C2410C"
+    }
+  },
+  "kolkata_pincode_cluster": [
+    { "pincode": "700001", "name": "BBD Bagh / Dalhousie", "zone": "Central Kolkata" },
+    { "pincode": "700004", "name": "Shyambazar / Ultadanga", "zone": "North Kolkata" },
+    { "pincode": "700006", "name": "Girish Park / Simla", "zone": "North Kolkata" },
+    { "pincode": "700016", "name": "Park Street / Mullick Bazar", "zone": "Central Kolkata" },
+    { "pincode": "700019", "name": "Ballygunge / Gariahat", "zone": "South Kolkata" },
+    { "pincode": "700029", "name": "Kalighat / Rashbehari", "zone": "South Kolkata" },
+    { "pincode": "700032", "name": "Jadavpur / Baghajatin", "zone": "South Kolkata" },
+    { "pincode": "700064", "name": "Salt Lake Sector I & II", "zone": "Bidhannagar" },
+    { "pincode": "700091", "name": "Salt Lake Sector V", "zone": "Bidhannagar Tech Hub" },
+    { "pincode": "700156", "name": "New Town Action Area I", "zone": "New Town" }
+  ],
+  "translations_file": {
+    "path": "/app/frontend/src/translations/strings.js",
+    "structure": "Single authoritative dictionary for all UI text strings (appTitle, roleNames, auth, statusBanners, emptyStates, tabs, adminNav, settings, currencyFormat)"
+  },
+  "currency_rules": {
+    "currency_code": "INR",
+    "symbol": "₹",
+    "format_helper": "export const formatINR = (val) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(val || 0);"
+  },
+  "image_urls": {
+    "hero_kolkata_bazaar": {
+      "url": "https://images.unsplash.com/photo-1779518080008-b054d34c2c53?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHw0fHxrb2xrYXRhJTIwc3RyZWV0JTIwc2hvcCUyMG1hcmtldHxlbnwwfHx8fDE3OTE1NDM0MDd8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Bustling Kolkata local flower and grocery market street",
+      "placement": "Auth banner, Buyer landing empty state hero illustration overlay"
+    },
+    "fresh_local_produce": {
+      "url": "https://images.unsplash.com/photo-1542838132-92c53300491e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzh8MHwxfHNlYXJjaHwxfHxpbmRpYW4lMjBncm9jZXJ5JTIwZnJlc2glMjBzdG9yZXxlbnwwfHx8fDE3OTE1NDM0MTJ8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Fresh neighborhood vegetables and kirana baskets",
+      "placement": "Buyer empty state illustration and seller product onboarding card"
+    },
+    "kolkata_street_life": {
+      "url": "https://images.unsplash.com/photo-1713274944509-e8e2cfc3c3ee?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwyfHxrb2xrYXRhJTIwc3RyZWV0JTIwc2hvcCUyMG1hcmtldHxlbnwwfHx8fDE3OTE1NDM0MDd8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Traditional North Kolkata para heritage storefronts",
+      "placement": "Delivery partner area visual and admin operational overview"
+    }
+  },
+  "ui_components_architecture": {
+    "app_shell": {
+      "description": "Adaptive responsive frame with persistent role switcher bar, active pincode badge, mobile top header, and mobile bottom tab navigation",
+      "data_testids": {
+        "nav_container": "app-navigation-bar",
+        "brand_logo": "brand-logo-parar-dokan",
+        "role_badge": "user-current-role-badge",
+        "pincode_pill": "current-pincode-pill-header",
+        "role_switcher": "header-role-switcher",
+        "logout_button": "btn-logout"
+      }
+    },
+    "auth_view": {
+      "description": "Mobile-optimized tabbed Login & Signup with 10-digit Indian mobile validation (+91 indicator), password, optional email, and role selector (Buyer, Seller, Delivery Partner). If Seller or Delivery Partner selected, multi-select Kolkata pincodes table/chips appears.",
+      "data_testids": {
+        "auth_card": "auth-container-card",
+        "tab_login": "tab-auth-login",
+        "tab_signup": "tab-auth-signup",
+        "input_phone": "input-mobile-number",
+        "input_password": "input-password",
+        "input_email": "input-email-optional",
+        "input_name": "input-full-name",
+        "role_radio_buyer": "role-radio-buyer",
+        "role_radio_seller": "role-radio-seller",
+        "role_radio_delivery": "role-radio-delivery",
+        "pincode_multiselect": "signup-pincodes-multiselect",
+        "btn_submit_auth": "btn-submit-auth",
+        "btn_quick_seed_admin": "btn-quick-login-admin"
+      }
+    },
+    "buyer_dashboard": {
+      "description": "Buyer view: prominent Kolkata pincode selector dropdown/dialog at top with locality names (e.g., 700004 - Shyambazar), friendly delivery estimation notice, and beautifully styled empty state 'No sellers near you yet' with warm illustration and invitation to invite para dokans.",
+      "data_testids": {
+        "pincode_selector": "buyer-pincode-selector",
+        "active_pincode_display": "buyer-active-pincode-text",
+        "empty_sellers_section": "empty-sellers-near-you-section",
+        "btn_change_pincode": "btn-change-pincode",
+        "btn_invite_seller": "btn-invite-local-seller"
+      }
+    },
+    "seller_dashboard": {
+      "description": "Seller view: dynamic Account Status Banner (pending_approval, approved, rejected, suspended) with actionable explanation and support link. 2 tabs: 'Products' (empty state with '+ Add First Product' trigger modal foundation) and 'Orders' (empty state with 'Incoming orders will appear here in real time'). Displays serviced pincodes chips.",
+      "data_testids": {
+        "status_banner": "seller-account-status-banner",
+        "tab_products": "tab-seller-products",
+        "tab_orders": "tab-seller-orders",
+        "empty_products": "seller-empty-products-state",
+        "empty_orders": "seller-empty-orders-state",
+        "serviced_pincodes_list": "seller-serviced-pincodes-list",
+        "btn_add_product_foundation": "btn-add-product-foundation"
+      }
+    },
+    "delivery_dashboard": {
+      "description": "Gig delivery partner view: dynamic Account Status Banner. 2 tabs: 'Jobs' (empty state with 'No delivery runs assigned right now') and 'Earnings' (summary card in ₹0 with empty payout history). Displays assigned delivery zones.",
+      "data_testids": {
+        "status_banner": "delivery-account-status-banner",
+        "tab_jobs": "tab-delivery-jobs",
+        "tab_earnings": "tab-delivery-earnings",
+        "empty_jobs": "delivery-empty-jobs-state",
+        "empty_earnings": "delivery-empty-earnings-state",
+        "earnings_stat_card": "delivery-total-earnings-card",
+        "delivery_pincodes_badge": "delivery-active-zones-badge"
+      }
+    },
+    "admin_console": {
+      "description": "Admin Operations Console with responsive sidebar (drawer toggle on 375px screens) containing: Approvals, Orders, Disputes, Users, Settings, Analytics. Phase foundation has interactive approvals workbench (approve/reject/suspend simulated or real), seeded pincode master table viewer, and Settings tab (editable platform_commission_percent and delivery_fee per pincode in ₹).",
+      "data_testids": {
+        "admin_shell": "admin-console-shell",
+        "sidebar_nav": "admin-sidebar-nav",
+        "sidebar_toggle": "admin-sidebar-mobile-toggle",
+        "nav_approvals": "admin-nav-approvals",
+        "nav_orders": "admin-nav-orders",
+        "nav_disputes": "admin-nav-disputes",
+        "nav_users": "admin-nav-users",
+        "nav_settings": "admin-nav-settings",
+        "nav_analytics": "admin-nav-analytics",
+        "empty_page_placeholder": "admin-empty-page-placeholder",
+        "settings_commission_input": "admin-settings-commission-percent",
+        "settings_pincode_table": "admin-settings-pincode-delivery-table",
+        "btn_save_settings": "btn-save-admin-settings",
+        "btn_action_approve": "btn-admin-approve-user",
+        "btn_action_reject": "btn-admin-reject-user",
+        "btn_action_suspend": "btn-admin-suspend-user"
+      }
+    }
+  },
+  "visual_enhancers": {
+    "card_style": "bg-white border border-[#E7DFD5] shadow-[0_2px_8px_rgba(28,25,23,0.04)] rounded-2xl p-4 sm:p-6",
+    "status_banner_style": "rounded-xl border p-4 flex items-start gap-3 text-sm font-medium transition-colors",
+    "badge_style": "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tracking-wide",
+    "button_primary_style": "bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold rounded-xl px-4 py-2.5 shadow-sm active:scale-[0.98] transition-all",
+    "button_secondary_style": "bg-[#F5EFE6] hover:bg-[#EAE0D2] text-[#1C1917] font-medium rounded-xl px-4 py-2.5 border border-[#E7DFD5] transition-all"
+  },
+  "universal_guidelines_for_main_agent": [
+    "Strictly follow 375px mobile testing: ensure no horizontal scroll on window, no clipped text, no collapsed flex children without flex-wrap or overflow handling.",
+    "Do not use dark colors as gradients. Maintain warm, earthy, tactile aesthetic fitting a local Kolkata marketplace.",
+    "All visible text must be imported or mapped from /app/frontend/src/translations/strings.js to maintain clean internationalization readiness.",
+    "Format all monetary figures using formatINR with the ₹ symbol.",
+    "Include data-testid on all interactive buttons, role tabs, pincode selectors, status badges, and empty states.",
+    "Ensure status indicators (pending_approval, approved, rejected, suspended) are visually distinct with clear badge colors and explanatory text.",
+    "The admin sidebar must collapse smoothly on mobile with a visible backdrop hamburger button or slide-over drawer."
+  ]
+}
