@@ -29,7 +29,7 @@ const GlobalResults = ({ q }) => {
 };
 
 export default function BuyerHomePage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const { refresh } = useCart();
   const pincodes = usePincodes();
   const { data: home, setData } = useApi("/buyer/home");
@@ -37,7 +37,7 @@ export default function BuyerHomePage() {
   const [q, setQ] = useState("");
 
   if (!home) return <FullLoader />;
-  const onSaved = (data) => { setData(data); setChanging(false); refresh(); };
+  const onSaved = (data) => { setData(data); setChanging(false); updateUser({ selected_pincode: data.selected_pincode }); refresh(); };
   const area = pincodes.find((p) => p.pincode === home.selected_pincode);
 
   if (!home.selected_pincode) {

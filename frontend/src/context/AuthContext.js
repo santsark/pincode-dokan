@@ -28,7 +28,9 @@ export function AuthProvider({ children }) {
     setUser(false);
   }, []);
 
-  return <AuthContext.Provider value={{ user, signIn, logout }}>{children}</AuthContext.Provider>;
+  const updateUser = useCallback((patch) => setUser((u) => (u ? { ...u, ...patch } : u)), []);
+
+  return <AuthContext.Provider value={{ user, signIn, logout, updateUser }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

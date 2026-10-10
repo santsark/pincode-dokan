@@ -32,9 +32,18 @@ Seller onboarding (shop profile with category, optional GSTIN, shop photo, openi
 - Routes in backend/seller_routes.py; buyer "Sellers near you" lists approved sellers serving the buyer's pincode
 - iteration_2: backend 41/41 + 32/32 regression, frontend flows 100%
 
+## Phase 3 request (2026-10-10)
+Buyer browsing, cart and checkout with MOCK payment (gateway-swappable): pincode on first visit (manual + "Use my location"), waitlist for unserved pincodes; discovery of approved non-suspended sellers by exact pincode; seller cards (Open/Closed, rating placeholder); seller page with search + category filter; global search; single-seller cart with clear-cart dialog, stock limits, item total + delivery fee + grand total; saved addresses with seller-serves-pincode check; mock payment success/failure + retry; orders with LK-000123 IDs, 4-digit delivery OTP, price snapshot; My Orders page. Acceptance: 560001 visibility, clear-cart dialog, stock cap, correct totals.
+
+## Implemented Phase 3 (2026-10-10)
+- backend/buyer_routes.py (discovery, search, cart, addresses, checkout, payments, orders, waitlist, geo via OpenStreetMap Nominatim), backend/payments.py (MockGateway; finalize_payment is gateway-agnostic)
+- New collections: carts, addresses, payments (snapshot + address + provider + status), orders, counters, waitlist
+- 560001 (MG Road / Bengaluru GPO) seeded as active test pincode
+- iteration_3: 28/28 backend; full UI flow (cart → dialog → address → fail → retry → success → My Orders) verified manually at 390px
+
 ## Backlog
-- P0: Admin Users UI (suspend), admin Settings editing, delivery partner approvals
-- P1: Buyer product browsing per seller (API exists), cart/orders, delivery jobs
+- P0: Seller order inbox (accept/reject), delivery partner job assignment + OTP verification, real payment gateway
+- P1: Admin Users UI (suspend), admin Settings editing, delivery partner approvals, ratings
 - P2: Hindi/Bengali translations, analytics, disputes
 
 ## Next tasks
