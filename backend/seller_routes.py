@@ -1,5 +1,6 @@
 import re
 import uuid
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from bson import ObjectId
@@ -313,6 +314,21 @@ async def delete_product(product_id: str, user: User = Depends(require_profile))
 
 
 # ---------- Buyer visibility ----------
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def is_open_now(opening: str, closing: str) -> bool:
+    now = datetime.now(IST).strftime("%H:%M")
+    return opening <= now < closing if opening <= closing else (now >= opening or now < closing)
+
+
+def seller_card(prof: SellerProfile, count: int) -> dict:
+    return {"seller_id": prof.user_id, "shop_name": prof.shop_name, "category": prof.category,
+            "shop_photo": prof.shop_photo, "opening_time": prof.opening_time, "closing_time": prof.closing_time,
+            "is_open": is_open_now(prof.opening_time, prof.closing_time), "rating": None,
+            "serviceable_pincodes": prof.serviceable_pincodes, "product_count": count}
+
+
 async def visible_sellers(pincode: str) -> list[dict]:
     profiles = await db.seller_profiles.find({"serviceable_pincodes": pincode}).to_list(500)
     ids = [ObjectId(p["user_id"]) for p in profiles]
@@ -322,21 +338,8 @@ async def visible_sellers(pincode: str) -> list[dict]:
         if p["user_id"] not in approved:
             continue
         count = await db.products.count_documents({"seller_id": p["user_id"], "is_active": True, "is_deleted": False})
-        prof = SellerProfile.from_mongo(p)
-        out.append({"seller_id": prof.user_id, "shop_name": prof.shop_name, "category": prof.category,
-                    "shop_photo": prof.shop_photo, "opening_time": prof.opening_time,
-                    "closing_time": prof.closing_time, "product_count": count})
+        out.append(seller_card(SellerProfile.from_mongo(p), count))
     return out
-
-
-@router.get("/buyer/sellers/{seller_id}/products")
-async def buyer_seller_products(seller_id: str, user: User = Depends(require_roles("buyer"))):
-    if not user.selected_pincode:
-        raise HTTPException(status_code=400, detail="Please choose your pincode first")
-    if seller_id not in {s["seller_id"] for s in await visible_sellers(user.selected_pincode)}:
-        raise HTTPException(status_code=404, detail="Seller not available in your pincode")
-    docs = await db.products.find({"seller_id": seller_id, "is_active": True, "is_deleted": False}).sort("name", 1).to_list(1000)
-    return [Product.from_mongo(d).public() for d in docs]
 
 
 # ---------- Admin approvals ----------

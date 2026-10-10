@@ -23,6 +23,7 @@ from core import (
 
 from seller_routes import router as seller_router, visible_sellers, get_profile
 from storage import init_storage
+from buyer_routes import router as buyer_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -40,6 +41,7 @@ SEED_PINCODES = [
     ("700059", "Baguiati / Rajarhat"),
     ("700080", "Dum Dum Park / Nagerbazar"),
 ]
+EXTRA_PINCODES = [("560001", "MG Road / Bengaluru GPO", "Bengaluru", "Karnataka")]
 DEFAULT_COMMISSION = 10
 DEFAULT_DELIVERY_FEE = 30
 MAX_ATTEMPTS = 5
@@ -249,6 +251,7 @@ async def admin_settings(_: User = Depends(require_roles("admin"))):
 
 app.include_router(api)
 app.include_router(seller_router)
+app.include_router(buyer_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -270,16 +273,22 @@ async def startup():
     await db.seller_profiles.create_index("user_id", unique=True)
     await db.seller_profiles.create_index("serviceable_pincodes")
     await db.products.create_index([("seller_id", 1), ("is_deleted", 1)])
+    await db.carts.create_index("buyer_id", unique=True)
+    await db.addresses.create_index("buyer_id")
+    await db.orders.create_index("order_number", unique=True)
+    await db.orders.create_index([("buyer_id", 1), ("created_at", -1)])
+    await db.payments.create_index("buyer_id")
+    await db.waitlist.create_index([("pincode", 1), ("contact", 1)], unique=True)
     try:
         init_storage()
     except Exception as e:
         logger.error(f"Storage init failed: {e}")
 
-    for code, area in SEED_PINCODES:
+    for code, area, city, state in [(c, a, "Kolkata", "West Bengal") for c, a in SEED_PINCODES] + EXTRA_PINCODES:
         await db.pincodes.update_one(
             {"pincode": code},
-            {"$setOnInsert": {"pincode": code, "area_name": area, "city": "Kolkata",
-                              "state": "West Bengal", "is_active": True}}, upsert=True)
+            {"$setOnInsert": {"pincode": code, "area_name": area, "city": city,
+                              "state": state, "is_active": True}}, upsert=True)
         await db.delivery_fees.update_one(
             {"pincode": code}, {"$setOnInsert": {"pincode": code, "fee": DEFAULT_DELIVERY_FEE}}, upsert=True)
     await db.settings.update_one(

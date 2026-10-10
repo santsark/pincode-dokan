@@ -38,6 +38,51 @@ const en = {
     sellersEmptyBody: "Local shops in your pincode will appear here soon.",
     pickFirst: "Pick your pincode to see sellers who deliver to you.",
     products: "products", hours: "Open",
+    gateTitle: "Where should we deliver?", gateBody: "Enter your pincode to see local shops that deliver to you.",
+    useLocation: "Use my location", locating: "Detecting...", locateFail: "We couldn't detect your pincode. Please enter it manually.",
+    locateDenied: "Location access was denied. Please enter your pincode.", change: "Change", close: "Close",
+    open: "Open now", closed: "Closed", ratingNew: "New", searchPh: "Search products near you",
+    searchEmpty: "No products found near you", results: "Results", backHome: "All shops",
+    shopUnavailable: "This shop doesn't deliver to your pincode.", allCategories: "All",
+    shopSearchPh: "Search in this shop", noProducts: "No products found", add: "Add", outOfStock: "Out of stock",
+    inStock: "in stock", added: "Added to cart",
+  },
+  waitlist: {
+    title: "We're not in your area yet", body: "Leave your email or phone and we'll tell you when we reach {pincode}.",
+    contactPh: "Email or 10-digit mobile", submit: "Notify me", done: "Thanks! We'll let you know when we reach {pincode}.",
+    errContact: "Enter a valid email or 10-digit mobile number", tryAnother: "Try another pincode",
+  },
+  nav: { home: "Home", cart: "Cart", orders: "My Orders" },
+  cart: {
+    title: "Your cart", from: "From", empty: "Your cart is empty", emptyBody: "Add items from a shop near you.",
+    browse: "Browse shops", itemTotal: "Item total", deliveryFee: "Delivery fee", grandTotal: "Grand total",
+    clearTitle: "Replace cart items?", clearBody: "Your cart has items from {shop}. Clear cart and add this?",
+    clearConfirm: "Clear cart & add", keep: "Keep current cart", remove: "Remove",
+    issue_unavailable: "No longer available — please remove", issue_out_of_stock: "Out of stock — please remove",
+    issue_insufficient_stock: "Only {stock} in stock — reduce quantity", maxStock: "Only {stock} in stock",
+    sellerUnavailable: "This shop doesn't deliver to your current pincode.", checkout: "Proceed to pay",
+    notServed: "{shop} does not deliver to pincode {pincode}. Choose or add another address.",
+    chooseAddress: "Choose a delivery address", fixCart: "Please fix the items above to continue.",
+  },
+  address: {
+    title: "Delivery address", add: "Add new address", none: "No saved addresses yet.", name: "Full name", phone: "Phone",
+    line1: "Address line 1", line1Ph: "House / flat, building, street", line2: "Address line 2 (optional)",
+    landmark: "Landmark (optional)", pincode: "Pincode", save: "Save address", cancel: "Cancel", saved: "Address saved",
+    delete: "Delete", errName: "Please enter the receiver's name", errPhone: "Enter a valid 10-digit Indian mobile number",
+    errLine1: "Please enter the address", errPincode: "Pincode must be exactly 6 digits",
+  },
+  payment: {
+    title: "Payment", mockNote: "Test mode: no real money is charged. Choose an outcome to simulate.", payTo: "Paying",
+    amount: "Amount", success: "Simulate success", failure: "Simulate failure", processing: "Processing...",
+    failedTitle: "Payment failed", failedBody: "Your cart is saved. You can try again.", retry: "Retry payment",
+    backToCart: "Back to cart", successTitle: "Order placed!", orderId: "Order ID", otp: "Delivery OTP",
+    otpHint: "Share this OTP with the delivery partner only at delivery.", viewOrders: "View my orders",
+    alreadyDone: "This payment is already completed.",
+  },
+  orders: {
+    title: "My Orders", empty: "No orders yet", emptyBody: "Your orders will appear here.", items: "items",
+    total: "Total", otp: "Delivery OTP", paid_mock: "Paid (test)",
+    status: { placed: "Placed", accepted: "Accepted", picked_up: "Picked up", delivered: "Delivered", cancelled: "Cancelled" },
   },
   seller: {
     title: "Seller dashboard", products: "Products", orders: "Orders",
@@ -101,3 +146,4 @@ const en = {
 
 export const translations = { en };
 export const t = translations.en;
+export const fmt = (str, vars) => str.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
