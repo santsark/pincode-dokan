@@ -36,7 +36,7 @@ class SettingsPatch(BaseModel):
 
 
 async def accept_timeout() -> int:
-    doc = await db.settings.find_one({"key": "platform"})
+    doc = await db.settings.find_one({"key": "platform"}) or {}
     return doc.get("order_accept_timeout_minutes", DEFAULT_ACCEPT_TIMEOUT)
 
 

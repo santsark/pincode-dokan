@@ -1,0 +1,37 @@
+{
+  "summary": "Phase 4 order lifecycle tested end-to-end. Backend: new suite test_phase4_orders.py 14/14 pass (~87s incl. real 66s auto-cancel wait). Covered: placed->accepted->ready_for_pickup with history (from_status,to_status,actor_role,actor_id,at); placed->delivered 400 'Cannot change order from placed to delivered'; seller picked_up/delivered 403; buyer accept 403; buyer cancel after placed 400; bogus status 400; reject/cancel without reason or whitespace 400; cancelled_by_seller from accepted and ready_for_pickup; terminal state blocks further moves; stock decrement at placement and restore on rejected_by_seller/cancelled_by_buyer/cancelled_by_seller/cancelled_auto; refund_due + cancel_reason stored. Privacy: seller B never sees A's orders, B transition on A order 404; placed order masked phone 98XXXXXX02 with only pincode/area_name/phone keys; full address after accept; seller views never include delivery_otp; buyer delivery_otp null unless out_for_delivery; buyer B GET/transition on A order 404. Auto-cancel: timeout set to 1 via PATCH /admin/settings, after 66s cron (Bearer secret + X-Webhook-Id) cancelled order with actor system, refund_due, stock restored; lazy expiry via GET /buyer/orders/{id} and GET /seller/orders also works; accepted orders untouched. Cron no auth / wrong auth 401, duplicate X-Webhook-Id -> duplicate:true. Settings 0 -> 422, seller -> 403. Timeout restored to 15 (verified via API and DB). Regression: 101/101 pass for phase1-3 suites after updating 2 stale assertions. Frontend (390px): seller Orders tab - 5 tabs with counts, card shows items/masked area+phone/accept-by/total, Accept moves to Accepted with full address+phone, Mark Ready moves to Ready (Cancel available), Reject opens dialog, empty reason shows order-reason-error, valid reason rejects -> Cancelled tab with 'Refund due to buyer · reason'. Buyer: mock payment success -> view-orders-link -> /buyer/orders/{id}; tracking shows step tracker data-done correct for ready and out_for_delivery; history list; OTP card with 4-digit OTP + exact note only when out_for_delivery; cancel button only for placed; cancel dialog -> tracking-cancelled + tracking-refund-due, stock restored in DB; My Orders cards link to tracking. No horizontal overflow (scrollWidth 390) on seller orders and tracking pages. All TEST_ data cleaned, counters removed (0 orders), real users intact.",
+  "backend_issues": {"critical": [], "minor": [
+    {"endpoint": "orders_routes.accept_timeout", "issue": "doc.get on settings doc without None-guard; if settings doc missing every order read raises 500. Use (doc or {}).get(...)"}
+  ]},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "ReasonDialog", "issue": "'Back' button calls onClose directly and skips the reset done in onOpenChange, so stale reason text and stale error persist when the dialog is reopened (even for a different order). Reproduced: type 'xx', confirm (error), Back, reopen -> input 'xx' and error still visible.", "selector": "[data-testid='order-reason-cancel']", "priority": "LOW"},
+      {"component": "ReasonDialog", "issue": "Error message not cleared when user types a valid reason; Confirm not disabled while request in-flight (double click -> second call gets 409 'This order was just updated').", "selector": "[data-testid='order-reason-confirm']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Seller dashboard", "issues": ["Approved banner still says 'New features will appear here soon' though Orders are now live - stale copy"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_phase4_orders.py", "/app/backend/tests/ui_setup_phase4.py", "/app/test_reports/pytest/phase4_results.xml"],
+  "action_items": [
+    "ReasonDialog: reset reason/error on Back (call the same reset as onOpenChange), clear error on input change, disable Confirm while submitting",
+    "Guard accept_timeout() against missing settings doc",
+    "Update seller approved banner copy"
+  ],
+  "critical_code_review_comments": [
+    "apply_transition: status update and stock restore are separate non-transactional writes; a crash between them loses stock restore. Acceptable for MVP; consider a 'stock_restored' flag + idempotent repair.",
+    "expire_stale_orders runs on every order read/transition (including the 15s polling from every seller and buyer tab) - a full scan of placed orders each time; add an index on {status, created_at} at minimum.",
+    "accept_by is computed from the current timeout, so changing the setting retroactively moves deadlines for existing orders (consistent with expiry logic, but worth noting).",
+    "OrderTrackingPage keeps polling every 15s even in terminal states (delivered/cancelled) - stop interval when terminal.",
+    "Stale tests updated: test_parar_dokan.py seller dashboard no longer returns 'products'; test_phase3_buyer.py payment success response intentionally no longer includes delivery_otp."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase4_orders.py", "/app/backend/tests/ui_setup_phase4.py", "/app/backend/tests/test_parar_dokan.py", "/app/backend/tests/test_phase3_buyer.py"],
+  "success_rate": {"backend": "100% (14/14 phase4 + 101/101 regression)", "frontend": "~95% (all flows work; minor ReasonDialog state bug)"},
+  "test_credentials": "Admin 9000000001 / PararAdmin@2026; cron secret WEBHOOK_CRON_SECRET from backend/.env",
+  "seed_data_creation": "None persistent. All TEST_ users/profiles/products/carts/addresses/payments/orders/login_attempts/cron_runs removed, db.counters order removed, order_accept_timeout_minutes=15.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run phase4 suite: `cd /app/backend && python -m pytest tests/test_phase4_orders.py` (pytest.ini uses xdist; module-level state so it runs in one worker; includes a 66s sleep). For UI: `python tests/ui_setup_phase4.py setup` writes /tmp/ui_state.json (seller token sa, buyer token b, 4 placed orders, 4th forced to out_for_delivery, plus a pending payment id); inject token via localStorage 'pd_token'; `python tests/ui_setup_phase4.py cleanup` removes everything (also any ^TEST_ named users) and restores timeout 15. Seller orders reached via tab-seller-orders on /seller.",
+  "rca of the issue": "ReasonDialog: Back button onClick={onClose} bypasses Dialog onOpenChange handler where setReason('')/setError('') live; component stays mounted, so state leaks across openings."
+}

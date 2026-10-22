@@ -41,6 +41,15 @@ Buyer browsing, cart and checkout with MOCK payment (gateway-swappable): pincode
 - 560001 (MG Road / Bengaluru GPO) seeded as active test pincode
 - iteration_3: 28/28 backend; full UI flow (cart → dialog → address → fail → retry → success → My Orders) verified manually at 390px
 
+## Phase 4 request (2026-10-22)
+Order lifecycle: backend state machine (placed → accepted | rejected_by_seller | cancelled_by_buyer; accepted → ready_for_pickup | cancelled_by_seller; ready_for_pickup → picked_up; picked_up → out_for_delivery → delivered) with history log; stock restore on rejection/cancellation; seller Orders tab (New/Accepted/Ready/Completed/Cancelled, masked phone until accepted, Accept/Reject/Ready/Cancel with reasons); auto-cancel after 15 min (configurable); buyer tracking page with step tracker, OTP only at out_for_delivery, cancel only while placed, 15s polling; refund_due on cancel/reject.
+
+## Implemented Phase 4 (2026-10-22)
+- backend/orders_routes.py: TRANSITIONS map + apply_transition (atomic, history, stock restore, refund_due), POST /api/orders/{id}/status, GET /api/seller/orders, GET /api/buyer/orders(/{id}), PATCH /api/admin/settings (order_accept_timeout_minutes), POST /api/cron/expire-orders (Bearer WEBHOOK_CRON_SECRET, idempotent via cron_runs)
+- Auto-cancel = lazy expiry on every order read/change + platform cron every 15 min (.emergent/crons.yml); status cancelled_auto (actor system)
+- Seller can also cancel from ready_for_pickup (before pickup)
+- iteration_4: 14/14 phase4 + 101/101 regression; frontend flows pass; ReasonDialog state fixes applied after
+
 ## Backlog
 - P0: Seller order inbox (accept/reject), delivery partner job assignment + OTP verification, real payment gateway
 - P1: Admin Users UI (suspend), admin Settings editing, delivery partner approvals, ratings

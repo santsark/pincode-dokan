@@ -387,7 +387,7 @@ def test_simulate_success_creates_order():
     assert d["status"] == "paid"
     order = d["order"]
     assert re.match(r"^LK-\d{6}$", order["order_number"])
-    assert re.match(r"^\d{4}$", order["delivery_otp"])
+    assert "delivery_otp" not in order  # phase 4: OTP only exposed when out_for_delivery
     assert order["status"] == "placed"
     assert order["payment_status"] == "paid_mock"
     assert order["item_total"] == 200.0

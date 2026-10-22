@@ -13,7 +13,7 @@ const en = {
   },
   banners: {
     pending_approval: { title: "Under review", body: "Our team will verify your details shortly. You'll get full access once approved." },
-    approved: { title: "Your account is approved", body: "You're all set. New features will appear here soon." },
+    approved: { title: "Your account is approved", body: "You're all set. Keep your products and orders up to date below." },
     rejected: { title: "Your application was not approved", body: "Please review the reason below, update your details and resubmit." },
     suspended: { title: "Your account is suspended", body: "Access is paused. Please contact Parar Dokan support." },
   },

@@ -260,8 +260,7 @@ def test_seller_dashboard(session, seller_token):
     assert r.status_code == 200
     data = r.json()
     assert data["status"] == "pending_approval"
-    assert data["products"] == []
-    assert data["orders"] == []
+    assert data["orders"] == []  # products key removed in phase 2 (products have own endpoint)
 
 
 def test_delivery_dashboard(session, dp_token):
