@@ -34,6 +34,10 @@ class Order(BaseDocument):
     payment_status: str
     payment_id: str
     delivery_otp: str
+    history: list[dict] = []
+    refund_due: bool = False
+    cancel_reason: Optional[str] = None
+    delivery_partner_id: Optional[str] = None
     created_at: str
     updated_at: str
 
@@ -387,12 +391,13 @@ async def finalize_payment(payment: dict, success: bool) -> dict:
         grand_total=snap["grand_total"], commission_percent=snap["commission_percent"],
         commission_amount=round(snap["item_total"] * snap["commission_percent"] / 100, 2),
         address=payment["address"], status="placed", payment_status=GATEWAY.paid_status, payment_id=str(pid),
-        delivery_otp=f"{secrets.randbelow(10000):04d}", created_at=ts, updated_at=ts)
+        delivery_otp=f"{secrets.randbelow(10000):04d}", created_at=ts, updated_at=ts,
+        history=[{"from_status": None, "to_status": "placed", "actor_role": "buyer", "actor_id": payment["buyer_id"], "reason": None, "at": ts}])
     res = await db.orders.insert_one(order.to_mongo())
     order.id = str(res.inserted_id)
     await db.payments.update_one({"_id": pid}, {"$set": {"status": "paid", "order_id": order.id, "updated_at": ts}})
     await db.carts.delete_one({"buyer_id": payment["buyer_id"]})
-    return {"status": "paid", "order": order.model_dump()}
+    return {"status": "paid", "order": order.model_dump(exclude={"delivery_otp"})}
 
 
 @router.post("/buyer/payments/{payment_id}/mock-complete")
@@ -405,13 +410,6 @@ async def mock_complete(payment_id: str, body: MockOutcomeIn, user: User = Depen
     if not claimed:
         raise HTTPException(status_code=400, detail="This payment has already been completed")
     return await finalize_payment(claimed, body.outcome == "success")
-
-
-# ---------- Orders ----------
-@router.get("/buyer/orders")
-async def my_orders(user: User = Depends(require_roles("buyer"))):
-    docs = await db.orders.find({"buyer_id": user.id}).sort("created_at", -1).to_list(200)
-    return [Order.from_mongo(d).model_dump() for d in docs]
 
 
 # ---------- Waitlist & location ----------

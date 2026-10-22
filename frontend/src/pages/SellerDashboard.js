@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { ClipboardList, Store } from "lucide-react";
+import { Store } from "lucide-react";
 import { RoleDashboard } from "@/components/RoleDashboard";
-import { EmptyState } from "@/components/EmptyState";
 import { FullLoader } from "@/components/ProtectedRoute";
 import { SellerProfileForm } from "@/components/seller/SellerProfileForm";
 import { ProductList } from "@/components/seller/ProductList";
+import { SellerOrders } from "@/components/seller/SellerOrders";
 import { useApi } from "@/hooks/useApi";
 import { fileUrl } from "@/lib/api";
 import { t } from "@/translations/strings";
@@ -50,7 +50,7 @@ export default function SellerDashboard() {
       extra={<ShopSummary data={data} onEdit={() => setEditing(true)} />}
       tabs={[
         { value: "products", label: s.products, content: <ProductList /> },
-        { value: "orders", label: s.orders, content: <EmptyState testId="seller-empty-orders-state" icon={ClipboardList} title={s.ordersEmpty} body={s.ordersBody} /> },
+        { value: "orders", label: s.orders, content: <SellerOrders /> },
       ]} />
   );
 }

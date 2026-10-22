@@ -1,0 +1,8 @@
+crons:
+  - name: expire-orders
+    description: "Auto-cancels orders not accepted by the shop in time and restores their stock"
+    cron: "*/15 * * * *"
+    # Cron endpoints must ack 2xx immediately; enqueue/background the actual work.
+    endpoint: "{{BASE_URL}}/api/cron/expire-orders"
+    method: POST
+    enabled: true

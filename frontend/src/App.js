@@ -10,6 +10,7 @@ import SellerPage from "@/pages/buyer/SellerPage";
 import CartPage from "@/pages/buyer/CartPage";
 import PaymentPage from "@/pages/buyer/PaymentPage";
 import OrdersPage from "@/pages/buyer/OrdersPage";
+import OrderTrackingPage from "@/pages/buyer/OrderTrackingPage";
 import SellerDashboard from "@/pages/SellerDashboard";
 import DeliveryDashboard from "@/pages/DeliveryDashboard";
 import AdminLayout from "@/pages/AdminLayout";
@@ -30,6 +31,7 @@ function App() {
             <Route path="cart" element={<CartPage />} />
             <Route path="pay/:paymentId" element={<PaymentPage />} />
             <Route path="orders" element={<OrdersPage />} />
+            <Route path="orders/:orderId" element={<OrderTrackingPage />} />
           </Route>
           <Route path="/seller" element={guard("seller", <SellerDashboard />)} />
           <Route path="/delivery" element={guard("delivery_partner", <DeliveryDashboard />)} />

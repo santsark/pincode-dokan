@@ -24,6 +24,7 @@ from core import (
 from seller_routes import router as seller_router, visible_sellers, get_profile
 from storage import init_storage
 from buyer_routes import router as buyer_router
+from orders_routes import router as orders_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -117,6 +118,7 @@ async def get_settings() -> dict:
     return {
         "platform_commission_percent": doc["platform_commission_percent"],
         "default_delivery_fee": doc["default_delivery_fee"],
+        "order_accept_timeout_minutes": doc.get("order_accept_timeout_minutes", 15),
         "delivery_fees": {f["pincode"]: f["fee"] for f in fees},
     }
 
@@ -252,6 +254,7 @@ async def admin_settings(_: User = Depends(require_roles("admin"))):
 app.include_router(api)
 app.include_router(seller_router)
 app.include_router(buyer_router)
+app.include_router(orders_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -295,6 +298,10 @@ async def startup():
         {"key": "platform"},
         {"$setOnInsert": {"key": "platform", "platform_commission_percent": DEFAULT_COMMISSION,
                           "default_delivery_fee": DEFAULT_DELIVERY_FEE}}, upsert=True)
+    await db.settings.update_one({"key": "platform", "order_accept_timeout_minutes": {"$exists": False}},
+                                 {"$set": {"order_accept_timeout_minutes": 15}})
+    await db.orders.create_index([("seller_id", 1), ("created_at", -1)])
+    await db.orders.create_index([("status", 1), ("created_at", 1)])
 
     mobile, password = os.environ["ADMIN_MOBILE"], os.environ["ADMIN_PASSWORD"]
     existing = await db.users.find_one({"mobile": mobile})

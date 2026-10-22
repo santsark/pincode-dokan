@@ -14,13 +14,10 @@ const P = t.payment;
 const Success = ({ order }) => (
   <div data-testid="payment-success" className="pd-card space-y-4 pd-rise">
     <div className="flex items-center gap-3 text-[#065F46]"><CheckCircle2 size={28} /><h1 className="font-heading text-2xl font-bold">{P.successTitle}</h1></div>
-    <div className="grid grid-cols-2 gap-3">
-      <div className="rounded-xl bg-[var(--pd-subtle)] p-3"><p className="text-xs text-[var(--pd-muted)]">{P.orderId}</p><p data-testid="order-number" className="font-mono font-semibold">{order.order_number}</p></div>
-      <div className="rounded-xl bg-[var(--pd-subtle)] p-3"><p className="text-xs text-[var(--pd-muted)]">{P.otp}</p><p data-testid="order-otp" className="font-mono font-semibold text-lg tracking-widest">{order.delivery_otp}</p></div>
-    </div>
+    <div className="rounded-xl bg-[var(--pd-subtle)] p-3"><p className="text-xs text-[var(--pd-muted)]">{P.orderId}</p><p data-testid="order-number" className="font-mono font-semibold">{order.order_number}</p></div>
     <p className="text-xs text-[var(--pd-muted)]">{P.otpHint}</p>
     <Totals q={order} testPrefix="order" />
-    <Link to="/buyer/orders" data-testid="view-orders-link" className="pd-btn w-full inline-flex items-center justify-center">{P.viewOrders}</Link>
+    <Link to={`/buyer/orders/${order.id}`} data-testid="view-orders-link" className="pd-btn w-full inline-flex items-center justify-center">{P.viewOrders}</Link>
   </div>
 );
 
