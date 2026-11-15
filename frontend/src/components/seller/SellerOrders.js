@@ -12,7 +12,7 @@ const S = t.sellerOrders;
 const GROUPS = {
   new: ["placed"], accepted: ["accepted"], ready: ["ready_for_pickup"],
   completed: ["picked_up", "out_for_delivery", "delivered"],
-  cancelled: ["rejected_by_seller", "cancelled_by_buyer", "cancelled_by_seller", "cancelled_auto"],
+  cancelled: ["rejected_by_seller", "cancelled_by_buyer", "cancelled_by_seller", "cancelled_auto", "cancelled_by_admin"],
 };
 
 export const SellerOrders = () => {

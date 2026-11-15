@@ -12,8 +12,10 @@ import { FullLoader } from "@/components/ProtectedRoute";
 import { Totals } from "@/pages/buyer/CartPage";
 import { StatusPill } from "@/pages/buyer/OrdersPage";
 import { t } from "@/translations/strings";
+import { ReportProblem } from "@/components/buyer/ReportProblem";
 
 const O = t.orders;
+const EVENT_LABEL = { assigned: O.assigned, reassigned: O.reassigned, resolved: O.resolvedEvt };
 
 const StepTracker = ({ status }) => {
   const idx = O.steps.findIndex(([s]) => s === status);
@@ -81,6 +83,7 @@ export default function OrderTrackingPage() {
         <section className="pd-card"><StepTracker status={o.status} /></section>
       )}
 
+      {o.status === "delivered" && <ReportProblem order={o} />}
       {o.status === "placed" && (
         <button data-testid="btn-buyer-cancel-order" onClick={() => setConfirm(true)} className="w-full h-12 rounded-xl border border-[#FECACA] text-[#991B1B] font-semibold bg-white">{O.cancel}</button>
       )}
@@ -97,7 +100,7 @@ export default function OrderTrackingPage() {
         <h2 className="font-heading font-semibold">{O.history}</h2>
         <ul data-testid="tracking-history" className="text-xs space-y-1.5">
           {o.history.map((h, i) => (
-            <li key={i} className="flex justify-between gap-2"><span>{O.status[h.to_status]} · {O.actor[h.actor_role]}{h.reason ? ` – ${h.reason}` : ""}</span><span className="text-[var(--pd-muted)] shrink-0">{new Date(h.at).toLocaleTimeString("en-IN")}</span></li>
+            <li key={i} className="flex justify-between gap-2"><span>{EVENT_LABEL[h.event] || O.status[h.to_status]} · {O.actor[h.actor_role]}{h.reason ? ` – ${h.reason}` : ""}</span><span className="text-[var(--pd-muted)] shrink-0">{new Date(h.at).toLocaleTimeString("en-IN")}</span></li>
           ))}
         </ul>
       </section>

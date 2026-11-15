@@ -1,28 +1,30 @@
-import { Bike, Wallet } from "lucide-react";
+import { useState } from "react";
 import { RoleDashboard } from "@/components/RoleDashboard";
-import { EmptyState } from "@/components/EmptyState";
-import { formatINR } from "@/lib/api";
+import { FullLoader } from "@/components/ProtectedRoute";
+import { PartnerProfileForm } from "@/components/delivery/PartnerProfileForm";
+import { PartnerSummary } from "@/components/delivery/PartnerSummary";
+import { JobsTab } from "@/components/delivery/JobsTab";
+import { EarningsTab } from "@/components/delivery/EarningsTab";
 import { useApi } from "@/hooks/useApi";
 import { t } from "@/translations/strings";
 
-const Earnings = () => (
-  <div className="space-y-4">
-    <div data-testid="delivery-total-earnings-card" className="pd-card">
-      <p className="text-sm text-[var(--pd-muted)]">{t.delivery.totalEarnings}</p>
-      <p className="font-heading text-3xl font-bold text-[var(--pd-brand)] mt-1">{formatINR(0)}</p>
-    </div>
-    <EmptyState testId="delivery-empty-earnings-state" icon={Wallet} title={t.delivery.payoutsEmpty} body={t.delivery.payoutsBody} />
-  </div>
-);
-
 export default function DeliveryDashboard() {
   const d = t.delivery;
-  const { data } = useApi("/delivery/dashboard");
+  const { data, reload } = useApi("/delivery/dashboard");
+  const [editing, setEditing] = useState(false);
+
+  if (!data) return <FullLoader />;
+  if (!data.profile || editing) {
+    return <PartnerProfileForm initial={data.profile} onCancel={data.profile ? () => setEditing(false) : null}
+      onSaved={() => { setEditing(false); reload(); }} />;
+  }
+  const approved = data.status === "approved";
   return (
     <RoleDashboard data={data} prefix="delivery" title={d.title} pincodeLabel={d.zones} noneText={d.none}
+      extra={<PartnerSummary data={data} onEdit={() => setEditing(true)} onChange={reload} />}
       tabs={[
-        { value: "jobs", label: d.jobs, content: <EmptyState testId="delivery-empty-jobs-state" icon={Bike} title={d.jobsEmpty} body={d.jobsBody} /> },
-        { value: "earnings", label: d.earnings, content: <Earnings /> },
+        { value: "jobs", label: d.jobs, content: <JobsTab approved={approved} online={data.profile.is_online} /> },
+        { value: "earnings", label: d.earnings, content: <EarningsTab /> },
       ]} />
   );
 }

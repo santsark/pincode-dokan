@@ -4,6 +4,17 @@ import { UserCheck, ShoppingBag, AlertTriangle, Users, Settings, BarChart3, Hamm
 import { AppHeader } from "@/components/AppHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { AdminApprovals } from "@/components/admin/AdminApprovals";
+import { AdminOrders } from "@/components/admin/AdminOrders";
+import { AdminOrderDetail } from "@/components/admin/AdminOrderDetail";
+import { AdminDisputes, AdminDisputeDetail } from "@/components/admin/AdminDisputes";
+import { AdminUsers, AdminUserDetail } from "@/components/admin/AdminUsers";
+import { AdminSettings } from "@/components/admin/AdminSettings";
+import { AdminAnalytics } from "@/components/admin/AdminAnalytics";
+
+const PAGES = {
+  approvals: [AdminApprovals], orders: [AdminOrders, AdminOrderDetail], disputes: [AdminDisputes, AdminDisputeDetail],
+  users: [AdminUsers, AdminUserDetail], settings: [AdminSettings], analytics: [AdminAnalytics],
+};
 import { t } from "@/translations/strings";
 
 const SECTIONS = [
@@ -25,7 +36,7 @@ const SideNav = ({ onNavigate }) => (
 );
 
 export default function AdminLayout() {
-  const { section } = useParams();
+  const { section, itemId } = useParams();
   const [open, setOpen] = useState(false);
   if (!t.admin.nav[section]) return <Navigate to="/admin/approvals" replace />;
 
@@ -42,8 +53,8 @@ export default function AdminLayout() {
         )}
         <main className="flex-1 min-w-0 px-4 py-6 space-y-5">
           <h1 data-testid="admin-page-title" className="font-heading text-2xl sm:text-3xl font-bold">{t.admin.nav[section]}</h1>
-          {section === "approvals" ? <AdminApprovals />
-            : <EmptyState testId="admin-empty-page-placeholder" icon={Hammer} title={t.admin.placeholderTitle} body={t.admin.placeholderBody} />}
+          {(() => { const [List, Detail] = PAGES[section] || []; const Page = itemId && Detail ? Detail : List;
+            return Page ? <Page id={itemId} /> : <EmptyState testId="admin-empty-page-placeholder" icon={Hammer} title={t.admin.placeholderTitle} body={t.admin.placeholderBody} />; })()}
         </main>
       </div>
     </div>

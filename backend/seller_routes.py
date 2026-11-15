@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFil
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-from core import BaseDocument, PyObjectId, User, db, ensure_serviceable, now_iso, require_roles, validate_pincode_format
+from core import BaseDocument, PyObjectId, User, db, ensure_serviceable, log_decision, now_iso, require_roles, validate_pincode_format
 from storage import APP_NAME, get_object, put_object
 
 router = APIRouter(prefix="/api")
@@ -207,7 +207,7 @@ async def ensure_files(ids: list[str], user: User):
 
 # ---------- Uploads ----------
 @router.post("/uploads")
-async def upload_image(file: UploadFile = File(...), user: User = Depends(seller_only)):
+async def upload_image(file: UploadFile = File(...), user: User = Depends(require_roles("seller", "buyer"))):
     ext = IMAGE_TYPES.get(file.content_type)
     if not ext:
         raise HTTPException(status_code=400, detail="Only JPG, PNG or WEBP images are allowed")
@@ -367,19 +367,20 @@ async def pending_seller(seller_id: str) -> User:
     return User.from_mongo(doc)
 
 
-async def review(seller_id: str, status: str, reason: Optional[str]):
-    await pending_seller(seller_id)
+async def review(seller_id: str, status: str, reason: Optional[str], admin: User):
+    seller = await pending_seller(seller_id)
     ts = now_iso()
     await db.users.update_one({"_id": ObjectId(seller_id)}, {"$set": {"status": status, "updated_at": ts}})
     await db.seller_profiles.update_one({"user_id": seller_id}, {"$set": {"rejection_reason": reason, "reviewed_at": ts}})
+    await log_decision(seller.to_mongo(), status, reason, admin)
     return {"status": status, "rejection_reason": reason}
 
 
 @router.post("/admin/sellers/{seller_id}/approve")
-async def approve_seller(seller_id: str, _: User = Depends(admin_only)):
-    return await review(seller_id, "approved", None)
+async def approve_seller(seller_id: str, admin: User = Depends(admin_only)):
+    return await review(seller_id, "approved", None, admin)
 
 
 @router.post("/admin/sellers/{seller_id}/reject")
-async def reject_seller(seller_id: str, body: RejectIn, _: User = Depends(admin_only)):
-    return await review(seller_id, "rejected", body.reason.strip())
+async def reject_seller(seller_id: str, body: RejectIn, admin: User = Depends(admin_only)):
+    return await review(seller_id, "rejected", body.reason.strip(), admin)

@@ -37,6 +37,7 @@ function App() {
           <Route path="/delivery" element={guard("delivery_partner", <DeliveryDashboard />)} />
           <Route path="/admin" element={<HomeRedirect />} />
           <Route path="/admin/:section" element={guard("admin", <AdminLayout />)} />
+          <Route path="/admin/:section/:itemId" element={guard("admin", <AdminLayout />)} />
           <Route path="*" element={<HomeRedirect />} />
         </Routes>
       </BrowserRouter>

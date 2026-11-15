@@ -8,7 +8,7 @@ import { t } from "@/translations/strings";
 
 const O = t.orders;
 
-const CANCELLED = ["rejected_by_seller", "cancelled_by_buyer", "cancelled_by_seller", "cancelled_auto"];
+export const CANCELLED = ["rejected_by_seller", "cancelled_by_buyer", "cancelled_by_seller", "cancelled_auto", "cancelled_by_admin"];
 export const StatusPill = ({ status, testId }) => (
   <span data-testid={testId} className={`pd-badge border ${CANCELLED.includes(status) ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]" : status === "delivered" ? "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]" : "bg-[#FFF4ED] text-[var(--pd-brand)] border-[#FED7AA]"}`}>
     {O.status[status] || status}

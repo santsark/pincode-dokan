@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent / ".env")
 
 import os
+import re
 import logging
 from datetime import datetime, timezone, timedelta
 from typing import Optional
@@ -25,6 +26,8 @@ from seller_routes import router as seller_router, visible_sellers, get_profile
 from storage import init_storage
 from buyer_routes import router as buyer_router
 from orders_routes import router as orders_router
+from delivery_routes import router as delivery_router, get_partner
+from admin_routes import router as admin_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -46,6 +49,8 @@ EXTRA_PINCODES = [("560001", "MG Road / Bengaluru GPO", "Bengaluru", "Karnataka"
 DEFAULT_COMMISSION = 10
 DEFAULT_DELIVERY_FEE = 30
 MAX_ATTEMPTS = 5
+SETTING_DEFAULTS = {"order_accept_timeout_minutes": 15, "sla_accept_minutes": 10, "sla_assign_minutes": 15,
+                    "sla_delivery_minutes": 60, "max_active_jobs": 3}
 LOCKOUT_MIN = 15
 
 
@@ -113,14 +118,9 @@ def auth_response(user: User) -> dict:
 
 
 async def get_settings() -> dict:
-    doc = await db.settings.find_one({"key": "platform"}, {"_id": 0})
+    doc = await db.settings.find_one({"key": "platform"}, {"_id": 0, "key": 0})
     fees = await db.delivery_fees.find({}, {"_id": 0}).to_list(1000)
-    return {
-        "platform_commission_percent": doc["platform_commission_percent"],
-        "default_delivery_fee": doc["default_delivery_fee"],
-        "order_accept_timeout_minutes": doc.get("order_accept_timeout_minutes", 15),
-        "delivery_fees": {f["pincode"]: f["fee"] for f in fees},
-    }
+    return {**SETTING_DEFAULTS, **doc, "delivery_fees": {f["pincode"]: f["fee"] for f in fees}}
 
 
 # ---------- Auth ----------
@@ -211,15 +211,19 @@ async def seller_dashboard(user: User = Depends(require_roles("seller"))):
 # ---------- Delivery partner ----------
 @api.get("/delivery/dashboard")
 async def delivery_dashboard(user: User = Depends(require_roles("delivery_partner"))):
-    return {"status": user.status, "pincodes": user.pincodes, "jobs": [], "earnings_total": 0, "payouts": []}
+    profile = await get_partner(user.id)
+    return {"status": user.status, "pincodes": user.pincodes, "profile": profile.public() if profile else None}
 
 
 # ---------- Admin ----------
 @api.get("/admin/users")
-async def admin_users(role: Optional[str] = None, status: Optional[str] = None,
+async def admin_users(role: Optional[str] = None, status: Optional[str] = None, q: Optional[str] = None,
                       _: User = Depends(require_roles("admin"))):
-    q = {k: v for k, v in {"role": role, "status": status}.items() if v}
-    docs = await db.users.find(q).sort("created_at", -1).to_list(1000)
+    query = {k: v for k, v in {"role": role, "status": status}.items() if v}
+    if q and q.strip():
+        rx = {"$regex": re.escape(q.strip()), "$options": "i"}
+        query["$or"] = [{"name": rx}, {"mobile": rx}, {"email": rx}]
+    docs = await db.users.find(query).sort("created_at", -1).to_list(1000)
     return [User.from_mongo(d).public() for d in docs]
 
 
@@ -255,6 +259,8 @@ app.include_router(api)
 app.include_router(seller_router)
 app.include_router(buyer_router)
 app.include_router(orders_router)
+app.include_router(delivery_router)
+app.include_router(admin_router)
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
@@ -298,9 +304,11 @@ async def startup():
         {"key": "platform"},
         {"$setOnInsert": {"key": "platform", "platform_commission_percent": DEFAULT_COMMISSION,
                           "default_delivery_fee": DEFAULT_DELIVERY_FEE}}, upsert=True)
-    await db.settings.update_one({"key": "platform", "order_accept_timeout_minutes": {"$exists": False}},
-                                 {"$set": {"order_accept_timeout_minutes": 15}})
+    for k, v in SETTING_DEFAULTS.items():
+        await db.settings.update_one({"key": "platform", k: {"$exists": False}}, {"$set": {k: v}})
     await db.orders.create_index([("seller_id", 1), ("created_at", -1)])
+    await db.orders.create_index([("delivery_partner_id", 1), ("status", 1)])
+    await db.partner_profiles.create_index("user_id", unique=True)
     await db.orders.create_index([("status", 1), ("created_at", 1)])
 
     mobile, password = os.environ["ADMIN_MOBILE"], os.environ["ADMIN_PASSWORD"]

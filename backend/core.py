@@ -51,6 +51,8 @@ class User(BaseDocument):
     status: str
     pincodes: list[str] = []
     selected_pincode: Optional[str] = None
+    status_reason: Optional[str] = None
+    status_before_suspend: Optional[str] = None
     created_at: str
     updated_at: str
 
@@ -155,3 +157,9 @@ def clean_validation_errors(errors: list[Any]) -> str:
             msg = f"{loc[-1]} is required"
         msgs.append(msg)
     return "; ".join(msgs)
+
+
+async def log_decision(subject: dict, decision: str, reason: Optional[str], admin: "User"):
+    await db.approval_decisions.insert_one({
+        "subject_id": str(subject["_id"]), "subject_name": subject.get("name"), "subject_role": subject.get("role"),
+        "decision": decision, "reason": reason, "admin_id": admin.id, "admin_name": admin.name, "at": now_iso()})

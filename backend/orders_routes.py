@@ -14,16 +14,17 @@ from buyer_routes import Order
 router = APIRouter(prefix="/api")
 DEFAULT_ACCEPT_TIMEOUT = 15
 
+ADMIN_CANCEL = {"cancelled_by_admin": ("admin", True)}
 # to_status -> (allowed actor role, reason required)
 TRANSITIONS = {
     "placed": {"accepted": ("seller", False), "rejected_by_seller": ("seller", True),
-               "cancelled_by_buyer": ("buyer", False), "cancelled_auto": ("system", False)},
-    "accepted": {"ready_for_pickup": ("seller", False), "cancelled_by_seller": ("seller", True)},
-    "ready_for_pickup": {"picked_up": ("delivery_partner", False), "cancelled_by_seller": ("seller", True)},
-    "picked_up": {"out_for_delivery": ("delivery_partner", False)},
-    "out_for_delivery": {"delivered": ("delivery_partner", False)},
+               "cancelled_by_buyer": ("buyer", False), "cancelled_auto": ("system", False), **ADMIN_CANCEL},
+    "accepted": {"ready_for_pickup": ("seller", False), "cancelled_by_seller": ("seller", True), **ADMIN_CANCEL},
+    "ready_for_pickup": {"picked_up": ("delivery_partner", False), "cancelled_by_seller": ("seller", True), **ADMIN_CANCEL},
+    "picked_up": {"out_for_delivery": ("delivery_partner", False), **ADMIN_CANCEL},
+    "out_for_delivery": {"delivered": ("delivery_partner", False), **ADMIN_CANCEL},
 }
-CANCELLED = {"rejected_by_seller", "cancelled_by_buyer", "cancelled_by_seller", "cancelled_auto"}
+CANCELLED = {"rejected_by_seller", "cancelled_by_buyer", "cancelled_by_seller", "cancelled_auto", "cancelled_by_admin"}
 
 
 class TransitionIn(BaseModel):
@@ -32,7 +33,13 @@ class TransitionIn(BaseModel):
 
 
 class SettingsPatch(BaseModel):
-    order_accept_timeout_minutes: int = Field(ge=1, le=240)
+    order_accept_timeout_minutes: Optional[int] = Field(default=None, ge=1, le=240)
+    platform_commission_percent: Optional[float] = Field(default=None, ge=0, le=50)
+    default_delivery_fee: Optional[float] = Field(default=None, ge=0, le=500)
+    sla_accept_minutes: Optional[int] = Field(default=None, ge=1, le=240)
+    sla_assign_minutes: Optional[int] = Field(default=None, ge=1, le=240)
+    sla_delivery_minutes: Optional[int] = Field(default=None, ge=1, le=600)
+    max_active_jobs: Optional[int] = Field(default=None, ge=1, le=10)
 
 
 async def accept_timeout() -> int:
@@ -114,6 +121,10 @@ async def change_status(order_id: str, body: TransitionIn,
                         user: User = Depends(require_roles("buyer", "seller", "delivery_partner"))):
     if user.status == "suspended":
         raise HTTPException(status_code=403, detail="Your account is suspended")
+    if body.status == "delivered":
+        raise HTTPException(status_code=400, detail="Enter the buyer's OTP to mark the order delivered")
+    if user.role == "delivery_partner" and user.status != "approved":
+        raise HTTPException(status_code=403, detail="Your account must be approved to update jobs")
     order = await load_order(order_id)
     if not owns(order, user):
         raise HTTPException(status_code=404, detail="Order not found")
@@ -157,8 +168,10 @@ async def buyer_order(order_id: str, user: User = Depends(require_roles("buyer")
 # ---------- Admin settings ----------
 @router.patch("/admin/settings")
 async def patch_settings(body: SettingsPatch, _: User = Depends(require_roles("admin"))):
-    await db.settings.update_one({"key": "platform"}, {"$set": {"order_accept_timeout_minutes": body.order_accept_timeout_minutes}})
-    return {"order_accept_timeout_minutes": body.order_accept_timeout_minutes}
+    update = body.model_dump(exclude_none=True)
+    if update:
+        await db.settings.update_one({"key": "platform"}, {"$set": update})
+    return update
 
 
 # ---------- Cron ----------

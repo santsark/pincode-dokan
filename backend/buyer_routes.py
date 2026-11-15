@@ -38,6 +38,14 @@ class Order(BaseDocument):
     refund_due: bool = False
     cancel_reason: Optional[str] = None
     delivery_partner_id: Optional[str] = None
+    assigned_at: Optional[str] = None
+    delivered_at: Optional[str] = None
+    otp_attempts: int = 0
+    otp_locked: bool = False
+    flagged: bool = False
+    issues: list[dict] = []
+    partner_payout_status: Optional[str] = None
+    flags_resolved_at: Optional[str] = None
     created_at: str
     updated_at: str
 

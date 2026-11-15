@@ -1,5 +1,6 @@
 import { Clock, CheckCircle2, XCircle, Ban } from "lucide-react";
 import { t } from "@/translations/strings";
+import { useAuth } from "@/context/AuthContext";
 
 const STYLES = {
   pending_approval: ["bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]", Clock],
@@ -9,6 +10,7 @@ const STYLES = {
 };
 
 export const StatusBanner = ({ status, testId }) => {
+  const { user } = useAuth();
   const entry = STYLES[status];
   if (!entry) return null;
   const [cls, Icon] = entry;
@@ -19,6 +21,7 @@ export const StatusBanner = ({ status, testId }) => {
       <div className="min-w-0">
         <p className="font-heading font-semibold text-base">{copy.title}</p>
         <p className="text-sm opacity-90 mt-0.5">{copy.body}</p>
+        {status === "suspended" && user?.status_reason && <p data-testid="suspension-reason" className="text-sm mt-1 font-medium">{t.admin.ops.reason}: {user.status_reason}</p>}
       </div>
     </div>
   );
