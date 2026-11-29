@@ -95,9 +95,10 @@ def test_buyer_cannot_access_seller_profile(s, buyer):
     assert r.status_code == 403
 
 
-def test_buyer_cannot_upload(s, buyer):
+def test_buyer_upload_requires_file(s, buyer):
+    # phase6: buyers may upload dispute photos; missing file -> 422
     r = s.post(f"{API}/uploads", headers=_h(buyer["token"]))
-    assert r.status_code == 403
+    assert r.status_code == 422
 
 
 def test_buyer_cannot_list_approvals(s, buyer):

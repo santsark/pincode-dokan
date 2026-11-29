@@ -268,8 +268,7 @@ def test_delivery_dashboard(session, dp_token):
     assert r.status_code == 200
     data = r.json()
     assert data["status"] == "pending_approval"
-    assert data["jobs"] == []
-    assert data["earnings_total"] == 0
+    assert "profile" in data  # phase5: dashboard returns partner profile (jobs via /delivery/jobs)
 
 
 # ---------- Admin settings ----------

@@ -36,6 +36,7 @@ export const JobsTab = ({ approved, online }) => {
   const refresh = () => { active.reload(); if (approved) pool.reload(); };
 
   useEffect(() => { const h = setInterval(refresh, 15000); return () => clearInterval(h); }); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (approved && online) pool.reload(); }, [approved, online]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const accept = async (j) => {
     try { await api.post(`/delivery/jobs/${j.id}/accept`); toast.success(D.accepted); }

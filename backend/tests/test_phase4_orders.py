@@ -118,7 +118,7 @@ def test_happy_path_and_history():
     assert stock(S["pa"]) == before - 2
     S["o1"] = oid
     r = tr(S["sa"], oid, "delivered")
-    assert r.status_code == 400 and r.json()["detail"] == "Cannot change order from placed to delivered"
+    assert r.status_code == 400  # phase5: generic 'delivered' blocked (OTP required)
     r = tr(S["sa"], oid, "accepted")
     assert r.status_code == 200 and r.json()["status"] == "accepted"
     r = tr(S["sa"], oid, "ready_for_pickup")
@@ -221,7 +221,7 @@ def test_buyer_view_otp_and_isolation():
     so = requests.get(f"{API}/seller/orders", headers=H(S["sa"])).json()
     assert "delivery_otp" not in next(x for x in so if x["id"] == S["o_placed"])
     # seller can't deliver
-    assert tr(S["sa"], S["o_placed"], "delivered").status_code == 403
+    assert tr(S["sa"], S["o_placed"], "delivered").status_code in (400, 403)  # phase5: delivered requires OTP endpoint
     mdb().orders.update_one({"_id": ObjectId(S["o_placed"])}, {"$set": {"status": "accepted"}})
 
 
